@@ -1,0 +1,2081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Year Clicker - Themed Celebrations</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(to bottom, #8B0000, #8B4513, #5D4037);
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            position: relative;
+            color: white;
+        }
+
+        /* Snowflakes */
+        .snowflake {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0.8;
+            pointer-events: none;
+        }
+
+        /* Hanging Ornaments - positioned only in top area */
+        .ornament {
+            position: absolute;
+            font-size: 24px;
+            z-index: 2;
+            opacity: 0.9;
+            animation: swing 6s infinite ease-in-out;
+            top: 10px;
+        }
+
+        @keyframes swing {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        /* Twinkling Lights - only in top area */
+        .light {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            z-index: 2;
+            animation: twinkle 3s infinite;
+            top: 5px;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Garland */
+        .garland {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: repeating-linear-gradient(
+                to right,
+                transparent,
+                transparent 20px,
+                #FFD700 20px,
+                #FFD700 25px,
+                #DA8A67 25px,
+                #DA8A67 45px,
+                transparent 45px,
+                transparent 60px
+            );
+            z-index: 3;
+            box-shadow: 0 0 10px rgba(218, 165, 32, 0.7);
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        .tab-button {
+            padding: 12px 28px;
+            background: rgba(139, 0, 0, 0.6);
+            color: #FFD700;
+            border: 2px solid #FFD700;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tab-button::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(218, 165, 32, 0.4) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+
+        .tab-button:hover::before {
+            opacity: 1;
+        }
+
+        .tab-button:hover {
+            background: rgba(218, 165, 32, 0.4);
+        }
+
+        .tab-button.active {
+            background: #FFD700;
+            color: #8B0000;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            position: relative;
+            z-index: 10;
+            text-shadow: 0 0 10px rgba(139, 0, 0, 0.8);
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            color: #FFD700;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(218, 165, 32, 0.8);
+            background: linear-gradient(to right, #FFD700, #FFB347, #DA8A67);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+        }
+
+        .header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #FFD700, transparent);
+            border-radius: 2px;
+        }
+
+        .header p {
+            color: #FFB347;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .counter-container {
+            text-align: center;
+            margin: 25px 0;
+            position: relative;
+            z-index: 10;
+        }
+
+        .counter {
+            display: inline-block;
+            background: rgba(139, 69, 19, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            padding: 25px 50px;
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 30px rgba(218, 165, 32, 0.5);
+            min-width: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .counter::before {
+            content: '🎄';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 24px;
+            opacity: 0.7;
+        }
+
+        .counter::after {
+            content: '🎁';
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            font-size: 24px;
+            opacity: 0.7;
+        }
+
+        .counter-value {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #FFD700;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(218, 165, 32, 0.7);
+        }
+
+        .counter-label {
+            color: #FFB347;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .click-button {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            background: linear-gradient(135deg, #8B0000, #5D0F0F);
+            border-radius: 50%;
+            border: 5px solid #FFD700;
+            box-shadow: 0 0 35px rgba(218, 165, 32, 0.8), 0 0 60px rgba(139, 0, 0, 0.6);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            margin: 0 auto;
+            z-index: 10;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .click-button:hover {
+            transform: scale(1.07);
+            box-shadow: 0 0 45px rgba(218, 165, 32, 1), 0 0 70px rgba(139, 0, 0, 0.8);
+        }
+
+        .click-button:active {
+            transform: scale(0.95);
+        }
+
+        .click-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(218, 165, 32, 0.4), transparent);
+            border-radius: 50%;
+            z-index: 1;
+        }
+
+        .click-button::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 50%;
+            z-index: 0;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .click-button-text {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            z-index: 2;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            letter-spacing: 1px;
+        }
+
+        .click-button-power {
+            color: #FFD700;
+            font-size: 1.1rem;
+            z-index: 2;
+            font-weight: bold;
+        }
+
+        .decorative {
+            position: absolute;
+            z-index: 2;
+            color: white;
+            font-size: 1.8rem;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
+        }
+
+        .decorative-1 { top: 25px; left: 25px; color: #FFD700; }
+        .decorative-2 { bottom: 25px; right: 25px; color: #FF4500; }
+        .decorative-3 { top: 25px; right: 25px; color: #8B0000; }
+        .decorative-4 { bottom: 25px; left: 25px; color: #4169E1; }
+
+        .click-animation {
+            position: absolute;
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.8rem;
+            pointer-events: none;
+            z-index: 100;
+            text-shadow: 0 0 8px rgba(218, 165, 32, 0.9);
+        }
+
+        .upgrade-container {
+            max-width: 450px;
+            margin: 30px auto;
+            padding: 25px;
+            background: rgba(139, 69, 19, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 2px solid rgba(218, 165, 32, 0.6);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .upgrade-container::before {
+            content: '✨';
+            position: absolute;
+            top: 10px;
+            left: 20px;
+            font-size: 20px;
+            opacity: 0.8;
+        }
+
+        .upgrade-container::after {
+            content: '✨';
+            position: absolute;
+            bottom: 10px;
+            right: 20px;
+            font-size: 20px;
+            opacity: 0.8;
+        }
+
+        .upgrade-title {
+            color: #FFB347;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .upgrade-button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(to right, #FFD700, #DA8A67);
+            border: none;
+            border-radius: 20px;
+            color: #5D0F0F;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 15px rgba(218, 165, 32, 0.4);
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upgrade-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s;
+        }
+
+        .upgrade-button:hover::before {
+            left: 100%;
+        }
+
+        .upgrade-button:hover:not(:disabled) {
+            transform: scale(1.03);
+            box-shadow: 0 7px 20px rgba(218, 165, 32, 0.6);
+        }
+
+        .upgrade-button:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .upgrade-button:disabled {
+            background: linear-gradient(to right, #8B4513, #5D4037);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .current-power {
+            color: #FFD700;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .achievements-container {
+            max-width: 450px;
+            margin: 25px auto;
+            padding: 25px;
+            background: rgba(139, 69, 19, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 2px solid rgba(218, 165, 32, 0.5);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            display: none;
+        }
+
+        .achievements-container::before {
+            content: '🏆';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 24px;
+        }
+
+        .achievements-title {
+            color: #FFB347;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .achievement-badge {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(139, 0, 0, 0.4);
+            border-radius: 50px;
+            padding: 12px 20px;
+            margin: 8px;
+            font-size: 1.1rem;
+            color: white;
+            border: 1px solid rgba(218, 165, 32, 0.5);
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .achievement-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, #FFD700, #DA8A67);
+        }
+
+        .achievement-badge:hover {
+            transform: scale(1.05);
+            background: rgba(218, 165, 32, 0.3);
+        }
+
+        .achievement-icon {
+            margin-right: 10px;
+            font-size: 1.4rem;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 20px;
+            color: rgba(218, 165, 32, 0.9);
+            font-size: 1rem;
+            position: relative;
+            z-index: 10;
+            margin-top: 20px;
+        }
+
+        .confetti {
+            position: absolute;
+            font-size: 24px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Tree Protection Game Styles */
+        .game-container {
+            position: relative;
+            width: 90%;
+            max-width: 600px;
+            height: 500px;
+            margin: 25px auto;
+            background: rgba(101, 67, 33, 0.8);
+            border-radius: 25px;
+            overflow: hidden;
+            z-index: 10;
+            border: 3px solid #FFD700;
+            box-shadow: 0 0 25px rgba(139, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 20px;
+            box-sizing: border-box;
+        }
+
+        .game-timer {
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFD700;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 10px;
+            border: 2px solid #FFD700;
+            z-index: 10;
+        }
+
+        .health-bar {
+            width: 250px;
+            height: 25px;
+            background: #333;
+            border-radius: 15px;
+            margin: 15px auto;
+            position: relative;
+            z-index: 10;
+            border: 2px solid #444;
+        }
+
+        .health-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00);
+            border-radius: 13px;
+            transition: width 0.4s ease;
+        }
+
+        .health-text {
+            text-align: center;
+            color: white;
+            font-weight: bold;
+            margin-top: 8px;
+            z-index: 10;
+            position: relative;
+            font-size: 1.2rem;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .game-info {
+            text-align: center;
+            color: #FFB347;
+            margin: 15px 0;
+            z-index: 10;
+            position: relative;
+            padding: 0 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .game-instructions {
+            background: rgba(139, 69, 19, 0.7);
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 15px;
+            border: 1px solid rgba(218, 165, 32, 0.4);
+        }
+
+        .smiley {
+            position: absolute;
+            font-size: 36px;
+            cursor: pointer;
+            z-index: 3;
+            transition: transform 0.15s ease;
+            text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        }
+
+        .smiley:hover {
+            transform: scale(1.3);
+            z-index: 10;
+        }
+
+        .smiley.bad {
+            animation: shake 1s infinite;
+        }
+
+        .game-over {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(139, 0, 0, 0.85);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 20;
+            border: 3px solid #ff0000;
+            display: none;
+        }
+
+        .game-over h2 {
+            color: #ff0000;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(255, 0, 0, 0.7);
+        }
+
+        .game-over p {
+            color: white;
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+        }
+
+        .restart-button {
+            background: linear-gradient(to right, #ff0000, #8B0000);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        .countdown {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: #FFD700;
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 15px;
+            z-index: 10;
+            border: 2px solid #FFD700;
+            box-shadow: 0 0 15px rgba(218, 165, 32, 0.7);
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .tree {
+            position: absolute;
+            font-size: 120px;
+            z-index: 5;
+            text-shadow: 0 0 20px rgba(50, 205, 50, 0.7);
+            animation: pulse 3s infinite;
+        }
+
+        /* Shop Styles */
+        .shop-container {
+            max-width: 800px;
+            margin: 25px auto;
+            padding: 25px;
+            background: rgba(139, 69, 19, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 25px;
+            border: 2px solid rgba(218, 165, 32, 0.6);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shop-container::before {
+            content: '🎁';
+            position: absolute;
+            top: 15px;
+            left: 25px;
+            font-size: 24px;
+        }
+
+        .shop-container::after {
+            content: '✨';
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 24px;
+        }
+
+        .shop-title {
+            color: #FFB347;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .themes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .theme-card {
+            background: rgba(101, 67, 33, 0.8);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            border: 2px solid #FFD700;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(to right, #FFD700, #DA8A67);
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(218, 165, 32, 0.5);
+        }
+
+        .theme-card.active {
+            border: 2px solid #FF4500;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 0.7);
+        }
+
+        .theme-name {
+            color: #FFD700;
+            font-size: 1.3rem;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+
+        .theme-price {
+            color: #FFB347;
+            font-size: 1.1rem;
+            margin: 10px 0;
+        }
+
+        .theme-bonus {
+            color: #90EE90;
+            font-size: 1.1rem;
+            margin: 5px 0;
+            font-weight: bold;
+        }
+
+        .theme-button {
+            background: linear-gradient(to right, #FFD700, #DA8A67);
+            color: #5D0F0F;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .theme-button:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .theme-button:disabled {
+            background: #5D4037;
+            cursor: not-allowed;
+        }
+
+        .theme-preview {
+            width: 100%;
+            height: 80px;
+            border-radius: 10px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Shop Decorations */
+        .shop-decoration {
+            position: absolute;
+            z-index: 1;
+            opacity: 0.7;
+        }
+
+        .chinese-decoration {
+            color: #FF0000;
+        }
+
+        .diwali-decoration {
+            color: #FFD700;
+        }
+
+        .carnival-decoration {
+            color: #FF1493;
+        }
+
+        .oktoberfest-decoration {
+            color: #8B4513;
+        }
+
+        .rio-decoration {
+            color: #00BFFF;
+        }
+
+        /* Auto-collect Tree - Centered at bottom */
+        .auto-tree-container {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            border-top: 3px solid #FFD700;
+            border-radius: 20px 20px 0 0;
+            padding: 12px 25px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.5);
+            min-width: 300px;
+            max-width: 90%;
+        }
+
+        .auto-tree-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .auto-tree {
+            font-size: 32px;
+            position: relative;
+        }
+
+        .gift-icon {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            font-size: 20px;
+            color: #FFD700;
+            animation: pulse 2s infinite;
+            cursor: pointer;
+            background: rgba(139, 0, 0, 0.8);
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            display: none;
+            border: 2px solid #FFD700;
+        }
+
+        .auto-tree-info {
+            color: white;
+            text-align: center;
+        }
+
+        .auto-tree-title {
+            color: #FFD700;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 3px;
+        }
+
+        .auto-tree-timer {
+            color: #FFB347;
+            font-size: 0.9rem;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .floating {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .audio-controls {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            z-index: 100;
+            background: rgba(139, 0, 0, 0.6);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #FFD700;
+        }
+
+        .audio-controls:hover {
+            transform: scale(1.1);
+            background: rgba(218, 165, 32, 0.5);
+        }
+
+        .audio-icon {
+            color: #FFD700;
+            font-size: 24px;
+        }
+
+        /* Snowmen - positioned only at bottom corners */
+        .snowman {
+            position: absolute;
+            bottom: 80px;
+            font-size: 24px;
+            z-index: 2;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2.2rem; }
+            .counter-value { font-size: 2.8rem; }
+            .click-button { width: 180px; height: 180px; }
+            .click-button-text { font-size: 1.5rem; }
+            .game-container { height: 400px; }
+            .tree { font-size: 90px; }
+            .tabs { flex-wrap: wrap; }
+            .tab-button { padding: 10px 20px; font-size: 1rem; }
+            .auto-tree-container {
+                padding: 10px 15px;
+                gap: 8px;
+                min-width: 250px;
+            }
+            .auto-tree-title {
+                font-size: 1rem;
+            }
+            .audio-controls {
+                bottom: 100px;
+            }
+            .snowman {
+                bottom: 120px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Audio elements -->
+    <audio id="backgroundMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-happy-christmas-bells-770.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="windSound" loop>
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winter-wind-1395.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="collectSound">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3" type="audio/mpeg">
+    </audio>
+    
+    <!-- Audio control button -->
+    <div class="audio-controls" id="audioToggle">
+        <i class="fas fa-volume-up audio-icon"></i>
+    </div>
+
+    <!-- Decorations -->
+    <div class="garland"></div>
+
+    <div class="header">
+        <h1>Happy New Year 2026!</h1>
+        <p>Click to celebrate the American New Year!</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-button active" data-tab="clicker">New Year Clicker</button>
+        <button class="tab-button" data-tab="game">🎄 Protection of the Christmas Tree</button>
+        <button class="tab-button" data-tab="shop">🎁 Theme Shop</button>
+    </div>
+
+    <!-- Clicker Tab -->
+    <div class="tab-content active" id="clicker-tab">
+        <div class="counter-container">
+            <div class="counter">
+                <div class="counter-value" id="counter">0</div>
+                <div class="counter-label">Celebration Points</div>
+            </div>
+        </div>
+
+        <div class="click-button" id="clickButton">
+            <div class="decorative decorative-1">
+                <i class="fas fa-party-horn"></i>
+            </div>
+            <div class="decorative decorative-2">
+                <i class="fas fa-fire"></i>
+            </div>
+            <div class="decorative decorative-3">
+                <i class="fas fa-star"></i>
+            </div>
+            <div class="decorative decorative-4">
+                <i class="fas fa-gift"></i>
+            </div>
+            <div class="click-button-text">CLICK ME!</div>
+            <div class="click-button-power" id="powerText">+3 per click</div>
+        </div>
+
+        <div class="upgrade-container">
+            <div class="upgrade-title">Upgrade Your Celebration Power!</div>
+            <button class="upgrade-button" id="upgradeButton">Buy +3 Click Power (500 points)</button>
+            <div class="current-power" id="currentPower">Current Power: 3x</div>
+        </div>
+
+        <div class="achievements-container" id="achievementsContainer">
+            <div class="achievements-title"><i class="fas fa-trophy"></i> Achievements Unlocked!</div>
+            <div id="achievementsList"></div>
+        </div>
+    </div>
+
+    <!-- Game Tab -->
+    <div class="tab-content" id="game-tab">
+        <div class="game-info">
+            <div class="health-bar">
+                <div class="health-fill" id="healthFill" style="width: 100%;"></div>
+            </div>
+            <div class="health-text">Tree Health: <span id="healthText">100</span>/100</div>
+            <div class="game-instructions">
+                <p>Click on <span style="color:#ff6b6b">😡👹👺💩🤬🕸️🕷️🪾</span> to turn them into 🤕 and make them retreat!</p>
+                <p><strong>Be careful!</strong> Clicking good emojis <span style="color:#4ecdc4">🎇🎉🎁🎅🎄</span> turns them evil!</p>
+            </div>
+        </div>
+        <div class="game-container" id="gameContainer">
+            <div class="game-header">
+                <div class="countdown" id="countdown">Game starts in: 10</div>
+                <div class="game-timer" id="gameTimer">Time: 40</div>
+            </div>
+            <div class="game-area">
+                <div class="tree">🎄</div>
+            </div>
+            <div class="game-over" id="gameOver">
+                <h2>🎄 TREE SAVED! 🎄</h2>
+                <p>You protected the Christmas tree!</p>
+                <p>+400 Celebration Points!</p>
+                <button class="restart-button" id="restartButton">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Tab -->
+    <div class="tab-content" id="shop-tab">
+        <div class="shop-container">
+            <div class="shop-title">🎉 Themed Celebrations 🎉</div>
+            <p>Unlock special celebration themes with unique decorations and bonuses!</p>
+            
+            <div class="themes-grid">
+                <div class="theme-card active" data-theme="warm">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #8B0000, #8B4513, #5D4037);">
+                        <div style="font-size: 40px;">🎄</div>
+                    </div>
+                    <div class="theme-name">Warm Holiday</div>
+                    <div class="theme-price">Default</div>
+                    <div class="theme-bonus">+0x Bonus</div>
+                    <button class="theme-button" disabled>Active</button>
+                </div>
+                
+                <div class="theme-card" data-theme="chinese">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #8B0000, #B22222, #8B0000);">
+                        <div style="font-size: 40px;">🧧</div>
+                    </div>
+                    <div class="theme-name">Chinese New Year</div>
+                    <div class="theme-price">Cost: 3,500 points</div>
+                    <div class="theme-bonus">+2x Click Power</div>
+                    <button class="theme-button" id="chineseThemeBtn">Unlock</button>
+                </div>
+                
+                <div class="theme-card" data-theme="diwali">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #8B4513, #DAA520, #8B4513);">
+                        <div style="font-size: 40px;">🪔</div>
+                    </div>
+                    <div class="theme-name">Diwali Festival</div>
+                    <div class="theme-price">Cost: 4,500 points</div>
+                    <div class="theme-bonus">+3x Click Power</div>
+                    <button class="theme-button" id="diwaliThemeBtn">Unlock</button>
+                </div>
+                
+                <div class="theme-card" data-theme="carnival">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #4B0082, #FF1493, #4B0082);">
+                        <div style="font-size: 40px;">🎭</div>
+                    </div>
+                    <div class="theme-name">Rio Carnival</div>
+                    <div class="theme-price">Cost: 5,000 points</div>
+                    <div class="theme-bonus">+4x Click Power</div>
+                    <button class="theme-button" id="carnivalThemeBtn">Unlock</button>
+                </div>
+                
+                <div class="theme-card" data-theme="oktoberfest">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #8B4513, #D2691E, #8B4513);">
+                        <div style="font-size: 40px;">🍺</div>
+                    </div>
+                    <div class="theme-name">Oktoberfest</div>
+                    <div class="theme-price">Cost: 5,500 points</div>
+                    <div class="theme-bonus">+5x Click Power</div>
+                    <button class="theme-button" id="oktoberfestThemeBtn">Unlock</button>
+                </div>
+                
+                <div class="theme-card" data-theme="rio">
+                    <div class="theme-preview" style="background: linear-gradient(to bottom, #1E90FF, #00BFFF, #1E90FF);">
+                        <div style="font-size: 40px;">🇧🇷</div>
+                    </div>
+                    <div class="theme-name">Rio New Year</div>
+                    <div class="theme-price">Cost: 6,000 points</div>
+                    <div class="theme-bonus">+6x Click Power</div>
+                    <button class="theme-button" id="rioThemeBtn">Unlock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Auto-collect Christmas Tree - Centered at bottom -->
+    <div class="auto-tree-container" id="autoTreeContainer">
+        <div class="auto-tree-wrapper">
+            <div class="auto-tree">
+                🎄
+                <div class="gift-icon" id="giftIcon">🎁</div>
+            </div>
+            <div class="auto-tree-info">
+                <div class="auto-tree-title">Magic Christmas Tree</div>
+                <div class="auto-tree-timer" id="autoTreeTimer">Next gift in: 5:00</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>Made with ❤️ for New Year's Eve 2025-2026</p>
+        <p>Click to celebrate and protect the holiday spirit!</p>
+    </div>
+
+    <script>
+        // ==================== DECORATIONS ====================
+        function createDecorations() {
+            const container = document.body;
+            const windowWidth = window.innerWidth;
+            
+            // Create snowflakes - only in top and middle areas
+            for (let i = 0; i < 60; i++) {
+                const snowflake = document.createElement('div');
+                snowflake.className = 'snowflake';
+                snowflake.style.left = Math.random() * 100 + 'vw';
+                // Position snowflakes only in top 80% of screen
+                snowflake.style.top = Math.random() * 80 + 'vh';
+                snowflake.style.width = Math.random() * 5 + 2 + 'px';
+                snowflake.style.height = snowflake.style.width;
+                snowflake.style.opacity = Math.random() * 0.7 + 0.3;
+                snowflake.style.animation = `fall ${Math.random() * 10 + 5}s linear infinite`;
+                snowflake.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(snowflake);
+            }
+            
+            // Create hanging ornaments - only at top
+            const ornamentTypes = ['🔴', '🟡', '🟢', '🔵', '🟣', '⭐', '❄️'];
+            for (let i = 0; i < 8; i++) {
+                const ornament = document.createElement('div');
+                ornament.className = 'ornament';
+                ornament.textContent = ornamentTypes[Math.floor(Math.random() * ornamentTypes.length)];
+                // Position ornaments only in top 15% of screen
+                ornament.style.left = (10 + i * 12) + '%';
+                container.appendChild(ornament);
+            }
+            
+            // Create twinkling lights - only at top
+            for (let i = 0; i < 20; i++) {
+                const light = document.createElement('div');
+                light.className = 'light';
+                light.style.left = (5 + i * 4.5) + '%';
+                light.style.backgroundColor = ['#FFD700', '#FF4500', '#32CD32', '#1E90FF'][Math.floor(Math.random() * 4)];
+                light.style.animationDelay = (Math.random() * 3) + 's';
+                container.appendChild(light);
+            }
+            
+            // Create snowmen - only at bottom corners
+            const snowmanLeft = document.createElement('div');
+            snowmanLeft.className = 'snowman';
+            snowmanLeft.innerHTML = '⛄';
+            snowmanLeft.style.left = '2%';
+            container.appendChild(snowmanLeft);
+            
+            const snowmanRight = document.createElement('div');
+            snowmanRight.className = 'snowman';
+            snowmanRight.innerHTML = '⛄';
+            snowmanRight.style.right = '2%';
+            container.appendChild(snowmanRight);
+            
+            // Add falling animation to CSS
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fall {
+                    to {
+                        transform: translateY(105vh) rotate(360deg);
+                    }
+                }
+                @keyframes twinkle {
+                    0%, 100% { opacity: 0.3; }
+                    50% { opacity: 1; }
+                }
+                @keyframes swing {
+                    0%, 100% { transform: rotate(-5deg); }
+                    50% { transform: rotate(5deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        // ==================== SHOP DECORATIONS ====================
+        function createShopDecorations() {
+            const shopContainer = document.querySelector('.shop-container');
+            
+            // Chinese New Year decorations
+            for (let i = 0; i < 5; i++) {
+                const lantern = document.createElement('div');
+                lantern.className = 'shop-decoration chinese-decoration';
+                lantern.innerHTML = '🏮';
+                lantern.style.left = (10 + i * 20) + '%';
+                lantern.style.top = '10px';
+                lantern.style.fontSize = '20px';
+                shopContainer.appendChild(lantern);
+            }
+            
+            // Diwali decorations
+            for (let i = 0; i < 3; i++) {
+                const diya = document.createElement('div');
+                diya.className = 'shop-decoration diwali-decoration';
+                diya.innerHTML = '🪔';
+                diya.style.left = (15 + i * 35) + '%';
+                diya.style.bottom = '10px';
+                diya.style.fontSize = '20px';
+                shopContainer.appendChild(diya);
+            }
+            
+            // Carnival decorations
+            const confettiLeft = document.createElement('div');
+            confettiLeft.className = 'shop-decoration carnival-decoration';
+            confettiLeft.innerHTML = '🎉';
+            confettiLeft.style.left = '5%';
+            confettiLeft.style.top = '50%';
+            confettiLeft.style.fontSize = '24px';
+            shopContainer.appendChild(confettiLeft);
+            
+            const confettiRight = document.createElement('div');
+            confettiRight.className = 'shop-decoration carnival-decoration';
+            confettiRight.innerHTML = '🎊';
+            confettiRight.style.right = '5%';
+            confettiRight.style.top = '50%';
+            confettiRight.style.fontSize = '24px';
+            shopContainer.appendChild(confettiRight);
+            
+            // Oktoberfest decorations
+            const beer = document.createElement('div');
+            beer.className = 'shop-decoration oktoberfest-decoration';
+            beer.innerHTML = '🍺';
+            beer.style.left = '15%';
+            beer.style.bottom = '50px';
+            beer.style.fontSize = '22px';
+            shopContainer.appendChild(beer);
+            
+            const pretzel = document.createElement('div');
+            pretzel.className = 'shop-decoration oktoberfest-decoration';
+            pretzel.innerHTML = '🥨';
+            pretzel.style.right = '15%';
+            pretzel.style.bottom = '50px';
+            pretzel.style.fontSize = '22px';
+            shopContainer.appendChild(pretzel);
+            
+            // Rio decorations
+            const samba = document.createElement('div');
+            samba.className = 'shop-decoration rio-decoration';
+            samba.innerHTML = '🥁';
+            samba.style.left = '45%';
+            samba.style.top = '15px';
+            samba.style.fontSize = '22px';
+            shopContainer.appendChild(samba);
+            
+            const feather = document.createElement('div');
+            feather.className = 'shop-decoration rio-decoration';
+            feather.innerHTML = '🦚';
+            feather.style.right = '45%';
+            feather.style.top = '15px';
+            feather.style.fontSize = '22px';
+            shopContainer.appendChild(feather);
+        }
+        
+        // ==================== THEME MANAGEMENT ====================
+        const themes = {
+            warm: {
+                body: 'linear-gradient(to bottom, #8B0000, #8B4513, #5D4037)',
+                counter: 'rgba(139, 69, 19, 0.7)',
+                upgrade: 'rgba(139, 69, 19, 0.7)',
+                shop: 'rgba(139, 69, 19, 0.7)',
+                gameBg: 'rgba(101, 67, 33, 0.8)',
+                button: 'linear-gradient(to right, #FFD700, #DA8A67)',
+                buttonText: '#5D0F0F',
+                bonus: 1
+            },
+            chinese: {
+                body: 'linear-gradient(to bottom, #8B0000, #B22222, #8B0000)',
+                counter: 'rgba(139, 0, 0, 0.7)',
+                upgrade: 'rgba(139, 0, 0, 0.7)',
+                shop: 'rgba(139, 0, 0, 0.7)',
+                gameBg: 'rgba(139, 0, 0, 0.8)',
+                button: 'linear-gradient(to right, #FF0000, #B22222)',
+                buttonText: '#8B0000',
+                bonus: 2
+            },
+            diwali: {
+                body: 'linear-gradient(to bottom, #8B4513, #DAA520, #8B4513)',
+                counter: 'rgba(139, 69, 19, 0.7)',
+                upgrade: 'rgba(139, 69, 19, 0.7)',
+                shop: 'rgba(139, 69, 19, 0.7)',
+                gameBg: 'rgba(139, 69, 19, 0.8)',
+                button: 'linear-gradient(to right, #DAA520, #8B4513)',
+                buttonText: '#5D4037',
+                bonus: 3
+            },
+            carnival: {
+                body: 'linear-gradient(to bottom, #4B0082, #FF1493, #4B0082)',
+                counter: 'rgba(75, 0, 130, 0.7)',
+                upgrade: 'rgba(75, 0, 130, 0.7)',
+                shop: 'rgba(75, 0, 130, 0.7)',
+                gameBg: 'rgba(75, 0, 130, 0.8)',
+                button: 'linear-gradient(to right, #FF1493, #4B0082)',
+                buttonText: '#4B0082',
+                bonus: 4
+            },
+            oktoberfest: {
+                body: 'linear-gradient(to bottom, #8B4513, #D2691E, #8B4513)',
+                counter: 'rgba(139, 69, 19, 0.7)',
+                upgrade: 'rgba(139, 69, 19, 0.7)',
+                shop: 'rgba(139, 69, 19, 0.7)',
+                gameBg: 'rgba(139, 69, 19, 0.8)',
+                button: 'linear-gradient(to right, #D2691E, #8B4513)',
+                buttonText: '#5D4037',
+                bonus: 5
+            },
+            rio: {
+                body: 'linear-gradient(to bottom, #1E90FF, #00BFFF, #1E90FF)',
+                counter: 'rgba(30, 144, 255, 0.7)',
+                upgrade: 'rgba(30, 144, 255, 0.7)',
+                shop: 'rgba(30, 144, 255, 0.7)',
+                gameBg: 'rgba(30, 144, 255, 0.8)',
+                button: 'linear-gradient(to right, #00BFFF, #1E90FF)',
+                buttonText: '#1E90FF',
+                bonus: 6
+            }
+        };
+
+        let currentTheme = 'warm';
+        const unlockedThemes = new Set(['warm']);
+
+        function applyTheme(themeName) {
+            if (!themes[themeName]) return;
+            
+            const theme = themes[themeName];
+            document.body.style.background = theme.body;
+            
+            // Update other elements
+            document.querySelectorAll('.counter').forEach(el => el.style.background = theme.counter);
+            document.querySelectorAll('.upgrade-container').forEach(el => el.style.background = theme.upgrade);
+            document.querySelectorAll('.shop-container').forEach(el => el.style.background = theme.shop);
+            document.querySelectorAll('.game-container').forEach(el => el.style.background = theme.gameBg);
+            document.querySelectorAll('.upgrade-button, .theme-button:not(:disabled), .restart-button').forEach(el => {
+                el.style.background = theme.button;
+                el.style.color = theme.buttonText;
+            });
+            
+            currentTheme = themeName;
+            
+            // Update active theme in shop
+            document.querySelectorAll('.theme-card').forEach(card => {
+                if (card.dataset.theme === themeName) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+            
+            // Update click power display
+            updateClickPowerDisplay();
+        }
+        
+        function updateClickPowerDisplay() {
+            const basePower = multiplier;
+            const themeBonus = themes[currentTheme].bonus;
+            const totalPower = basePower * themeBonus;
+            powerTextElement.textContent = `+${totalPower} per click`;
+            currentPowerElement.textContent = `Current Power: ${totalPower}x`;
+        }
+
+        // ==================== AUDIO MANAGEMENT ====================
+        const backgroundMusic = document.getElementById('backgroundMusic');
+        const windSound = document.getElementById('windSound');
+        const collectSound = document.getElementById('collectSound');
+        const audioToggle = document.getElementById('audioToggle');
+        let isMuted = false;
+        
+        // Play background music on load
+        window.addEventListener('load', () => {
+            backgroundMusic.volume = 0.4;
+            windSound.volume = 0.5;
+            collectSound.volume = 0.7;
+            backgroundMusic.play().catch(e => console.log("Autoplay blocked"));
+        });
+        
+        // Toggle audio
+        audioToggle.addEventListener('click', () => {
+            isMuted = !isMuted;
+            const icon = audioToggle.querySelector('.audio-icon');
+            
+            if (isMuted) {
+                backgroundMusic.pause();
+                windSound.pause();
+                icon.classList.remove('fa-volume-up');
+                icon.classList.add('fa-volume-mute');
+            } else {
+                if (currentTab === 'clicker' || currentTab === 'shop') {
+                    backgroundMusic.play().catch(e => console.log("Autoplay blocked"));
+                } else if (currentTab === 'game') {
+                    windSound.play().catch(e => console.log("Autoplay blocked"));
+                }
+                icon.classList.remove('fa-volume-mute');
+                icon.classList.add('fa-volume-up');
+            }
+        });
+        
+        // ==================== CLICKER GAME ====================
+        let count = 0;
+        let multiplier = 3; // Starting with +3 per click
+        let upgradeLevel = 0;
+        let achievements = [];
+        const achievementsUnlocked = new Set();
+        let currentTab = 'clicker';
+
+        // Upgrade costs: first 5 at 500, 600, 700, 800, 1000, then +1000 each
+        const baseUpgradeCosts = [500, 600, 700, 800, 1000];
+        
+        function getUpgradeCost() {
+            if (upgradeLevel < baseUpgradeCosts.length) {
+                return baseUpgradeCosts[upgradeLevel];
+            } else {
+                // After first 5, each upgrade costs 1000 more than previous
+                return baseUpgradeCosts[4] + (upgradeLevel - 4) * 1000;
+            }
+        }
+
+        const counterElement = document.getElementById('counter');
+        const powerTextElement = document.getElementById('powerText');
+        const currentPowerElement = document.getElementById('currentPower');
+        const upgradeButton = document.getElementById('upgradeButton');
+        const clickButton = document.getElementById('clickButton');
+        const achievementsContainer = document.getElementById('achievementsContainer');
+        const achievementsList = document.getElementById('achievementsList');
+
+        // Create confetti effect
+        function createConfetti() {
+            if (isMuted) return;
+            
+            const colors = ['#FFD700', '#DA8A67', '#4169E1', '#FFFFFF', '#FFA500', '#32CD32', '#FF69B4'];
+            for (let i = 0; i < 40; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.innerHTML = ['★', '✨', '❄️', '🎄', '🎁'][Math.floor(Math.random() * 5)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-30px';
+                confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.fontSize = Math.random() * 25 + 20 + 'px';
+                confetti.style.opacity = Math.random() * 0.8 + 0.2;
+                confetti.style.zIndex = '100';
+                document.body.appendChild(confetti);
+
+                const animation = confetti.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(${window.innerHeight + 100}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 2500 + Math.random() * 2500,
+                    easing: 'cubic-bezier(0.1, 0.8, 0.2, 1)'
+                });
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Handle click
+        function handleClick(e) {
+            // Calculate total power including theme bonus
+            const themeBonus = themes[currentTheme].bonus;
+            const totalPower = multiplier * themeBonus;
+            
+            count += totalPower;
+            counterElement.textContent = count.toLocaleString();
+            
+            const clickAnim = document.createElement('div');
+            clickAnim.className = 'click-animation';
+            clickAnim.textContent = `+${totalPower}`;
+            clickAnim.style.left = (e.clientX - 40) + 'px';
+            clickAnim.style.top = (e.clientY - 60) + 'px';
+            document.body.appendChild(clickAnim);
+            
+            clickAnim.animate([
+                { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                { transform: 'translateY(-60px) rotate(10deg)', opacity: 0 }
+            ], {
+                duration: 1200,
+                easing: 'ease-out'
+            });
+            
+            setTimeout(() => clickAnim.remove(), 1200);
+            
+            checkAchievements();
+            
+            if (count % 100 === 0) {
+                createConfetti();
+            }
+        }
+
+        // Check achievements
+        function checkAchievements() {
+            const newAchievements = [];
+            
+            if (count >= 100 && !achievementsUnlocked.has('bronze')) {
+                achievementsUnlocked.add('bronze');
+                newAchievements.push({ name: 'First Sparkler', icon: '🥉' });
+            }
+            if (count >= 500 && !achievementsUnlocked.has('silver')) {
+                achievementsUnlocked.add('silver');
+                newAchievements.push({ name: 'Firework Fan', icon: '🥈' });
+            }
+            if (count >= 1000 && !achievementsUnlocked.has('gold')) {
+                achievementsUnlocked.add('gold');
+                newAchievements.push({ name: 'New Year Hero', icon: '🥇' });
+            }
+            if (count >= 2500 && !achievementsUnlocked.has('platinum')) {
+                achievementsUnlocked.add('platinum');
+                newAchievements.push({ name: 'Celebration Master', icon: '🏆' });
+            }
+            
+            if (newAchievements.length > 0) {
+                achievements.push(...newAchievements);
+                updateAchievementsDisplay();
+                achievementsContainer.style.display = 'block';
+            }
+        }
+
+        // Update achievements display
+        function updateAchievementsDisplay() {
+            achievementsList.innerHTML = '';
+            achievements.forEach(achievement => {
+                const badge = document.createElement('div');
+                badge.className = 'achievement-badge floating';
+                badge.innerHTML = `<span class="achievement-icon">${achievement.icon}</span>${achievement.name}`;
+                achievementsList.appendChild(badge);
+            });
+        }
+
+        // Buy multiplier upgrade - NEW SYSTEM
+        function buyMultiplier() {
+            const cost = getUpgradeCost();
+            if (count >= cost) {
+                count -= cost;
+                upgradeLevel++;
+                multiplier += 3; // +3 per upgrade as requested
+                counterElement.textContent = count.toLocaleString();
+                updateClickPowerDisplay();
+                
+                // Update button text with next cost
+                const nextCost = getUpgradeCost();
+                upgradeButton.textContent = `Buy +3 Click Power (${nextCost.toLocaleString()} points)`;
+            }
+        }
+
+        // ==================== TREE PROTECTION GAME ====================
+        let treeHealth = 100;
+        let gameRunning = false;
+        let gameInterval;
+        let countdownInterval;
+        let gameTimerInterval;
+        let countdownValue = 10;
+        let gameTimerValue = 40;
+        const gameContainer = document.getElementById('gameContainer');
+        const healthFill = document.getElementById('healthFill');
+        const healthText = document.getElementById('healthText');
+        const treeElement = document.querySelector('.tree');
+        const gameOverScreen = document.getElementById('gameOver');
+        const restartButton = document.getElementById('restartButton');
+        const countdownElement = document.getElementById('countdown');
+        const gameTimerElement = document.getElementById('gameTimer');
+
+        const badEmojis = ['😡', '👹', '👺', '💩', '🤬', '🕸️', '🕷️', '🪾'];
+        const goodEmojis = ['🎇', '🎉', '🎁', '🎅', '🎄'];
+
+        // Start the countdown
+        function startCountdown() {
+            countdownValue = 10;
+            countdownElement.textContent = `Game starts in: ${countdownValue}`;
+            countdownElement.style.display = 'block';
+            gameOverScreen.style.display = 'none';
+            
+            countdownInterval = setInterval(() => {
+                countdownValue--;
+                countdownElement.textContent = `Game starts in: ${countdownValue}`;
+                
+                if (countdownValue <= 0) {
+                    clearInterval(countdownInterval);
+                    startGame();
+                }
+            }, 1000);
+        }
+
+        // Start the game
+        function startGame() {
+            if (gameRunning) return;
+            gameRunning = true;
+            treeHealth = 100;
+            gameTimerValue = 40;
+            updateHealth();
+            
+            // Clear existing emojis
+            document.querySelectorAll('.smiley').forEach(el => el.remove());
+            countdownElement.style.display = 'none';
+            gameTimerElement.style.display = 'block';
+            gameTimerElement.textContent = `Time: ${gameTimerValue}`;
+            
+            // Start wind sound if not muted
+            if (!isMuted) {
+                windSound.currentTime = 0;
+                windSound.play().catch(e => console.log("Autoplay blocked"));
+            }
+            
+            // Start game timer
+            gameTimerInterval = setInterval(() => {
+                gameTimerValue--;
+                gameTimerElement.textContent = `Time: ${gameTimerValue}`;
+                
+                if (gameTimerValue <= 0) {
+                    endGame(true); // Win game
+                }
+            }, 1000);
+            
+            // Spawn emojis every 3 seconds
+            gameInterval = setInterval(spawnEmojis, 3000);
+        }
+
+        // Stop the game
+        function stopGame() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            clearInterval(gameTimerInterval);
+            clearInterval(countdownInterval);
+            document.querySelectorAll('.smiley').forEach(el => el.remove());
+            
+            // Stop wind sound
+            windSound.pause();
+        }
+
+        // Spawn 2 emojis every 3 seconds
+        function spawnEmojis() {
+            if (!gameRunning) return;
+            
+            for (let i = 0; i < 2; i++) {
+                setTimeout(() => {
+                    createEmoji();
+                }, i * 800);
+            }
+        }
+
+        // Create a single emoji
+        function createEmoji() {
+            if (!gameRunning) return;
+            
+            const isBad = Math.random() > 0.4; // 60% chance of bad emoji
+            const emoji = isBad ? badEmojis[Math.floor(Math.random() * badEmojis.length)] : 
+                                 goodEmojis[Math.floor(Math.random() * goodEmojis.length)];
+            
+            const smiley = document.createElement('div');
+            smiley.className = `smiley ${isBad ? 'bad' : 'good'}`;
+            smiley.textContent = emoji;
+            smiley.dataset.type = isBad ? 'bad' : 'good';
+            smiley.dataset.originalType = isBad ? 'bad' : 'good';
+            
+            // Random starting position (outside the container)
+            const containerRect = gameContainer.getBoundingClientRect();
+            const side = Math.floor(Math.random() * 4); // 0: top, 1: right, 2: bottom, 3: left
+            
+            let startX, startY;
+            switch(side) {
+                case 0: // top
+                    startX = Math.random() * containerRect.width;
+                    startY = -60;
+                    break;
+                case 1: // right
+                    startX = containerRect.width + 60;
+                    startY = Math.random() * containerRect.height;
+                    break;
+                case 2: // bottom
+                    startX = Math.random() * containerRect.width;
+                    startY = containerRect.height + 60;
+                    break;
+                case 3: // left
+                    startX = -60;
+                    startY = Math.random() * containerRect.height;
+                    break;
+            }
+            
+            smiley.style.left = startX + 'px';
+            smiley.style.top = startY + 'px';
+            
+            gameContainer.appendChild(smiley);
+            
+            // Move towards the tree
+            moveEmoji(smiley, startX, startY);
+        }
+
+        // Move emoji towards tree
+        function moveEmoji(smiley, startX, startY) {
+            if (!gameRunning) return;
+            
+            const containerRect = gameContainer.getBoundingClientRect();
+            const treeRect = treeElement.getBoundingClientRect();
+            
+            // Tree center relative to container
+            const treeCenterX = treeRect.left - containerRect.left + treeRect.width / 2;
+            const treeCenterY = treeRect.top - containerRect.top + treeRect.height / 2;
+            
+            // Current position
+            let currentX = parseFloat(smiley.style.left);
+            let currentY = parseFloat(smiley.style.top);
+            
+            // Direction vector
+            const dx = treeCenterX - currentX;
+            const dy = treeCenterY - currentY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            if (distance < 30) {
+                // Reached the tree
+                const isBad = smiley.dataset.type === 'bad';
+                if (isBad) {
+                    treeHealth -= 10;
+                } else {
+                    treeHealth = Math.min(100, treeHealth + 1);
+                }
+                smiley.remove();
+                updateHealth();
+                if (treeHealth <= 0) {
+                    endGame(false); // Lose game
+                }
+                return;
+            }
+            
+            // Normalize and scale - faster movement
+            const speed = 4; // pixels per frame
+            const moveX = (dx / distance) * speed;
+            const moveY = (dy / distance) * speed;
+            
+            currentX += moveX;
+            currentY += moveY;
+            
+            smiley.style.left = currentX + 'px';
+            smiley.style.top = currentY + 'px';
+            
+            requestAnimationFrame(() => moveEmoji(smiley, startX, startY));
+        }
+
+        // Update health display
+        function updateHealth() {
+            healthText.textContent = treeHealth;
+            healthFill.style.width = treeHealth + '%';
+            
+            if (treeHealth <= 0) {
+                healthFill.style.background = '#ff0000';
+            } else if (treeHealth <= 30) {
+                healthFill.style.background = '#ff4444';
+            } else if (treeHealth <= 60) {
+                healthFill.style.background = '#ffaa00';
+            } else {
+                healthFill.style.background = 'linear-gradient(to right, #ff0000, #ff8000, #ffff00, #80ff00, #00ff00)';
+            }
+        }
+
+        // End the game
+        function endGame(isWin) {
+            stopGame();
+            
+            if (isWin) {
+                gameOverScreen.innerHTML = `
+                    <h2>🎄 TREE SAVED! 🎄</h2>
+                    <p>You protected the Christmas tree!</p>
+                    <p>+400 Celebration Points!</p>
+                    <button class="restart-button" id="restartButton">Play Again</button>
+                `;
+                count += 400;
+                counterElement.textContent = count.toLocaleString();
+                createConfetti();
+            } else {
+                gameOverScreen.innerHTML = `
+                    <h2>🎄 TREE DESTROYED! 🎄</h2>
+                    <p>Your Christmas tree was destroyed by evil spirits!</p>
+                    <button class="restart-button" id="restartButton">Try Again</button>
+                `;
+            }
+            
+            gameOverScreen.style.display = 'block';
+            document.getElementById('restartButton').addEventListener('click', () => {
+                startCountdown();
+            });
+        }
+
+        // Handle emoji clicks - NEW MECHANICS
+        gameContainer.addEventListener('click', (e) => {
+            if (e.target.classList.contains('smiley')) {
+                const smiley = e.target;
+                const originalType = smiley.dataset.originalType;
+                const currentType = smiley.dataset.type;
+                
+                // If it's a bad emoji (or was turned bad)
+                if (currentType === 'bad') {
+                    // Turn it into 🤕 and make it retreat
+                    smiley.textContent = '🤕';
+                    smiley.dataset.type = 'retreating';
+                    
+                    // Stop its movement toward tree and send it back
+                    retreatEmoji(smiley);
+                } 
+                // If it's a good emoji
+                else if (currentType === 'good') {
+                    // Turn it into a bad emoji
+                    smiley.textContent = badEmojis[Math.floor(Math.random() * badEmojis.length)];
+                    smiley.dataset.type = 'bad';
+                    smiley.classList.add('bad');
+                }
+            }
+        });
+
+        // Make emoji retreat to its starting position
+        function retreatEmoji(smiley) {
+            if (!gameRunning) return;
+            
+            const containerRect = gameContainer.getBoundingClientRect();
+            const treeRect = treeElement.getBoundingClientRect();
+            const treeCenterX = treeRect.left - containerRect.left + treeRect.width / 2;
+            const treeCenterY = treeRect.top - containerRect.top + treeRect.height / 2;
+            
+            // Current position
+            let currentX = parseFloat(smiley.style.left);
+            let currentY = parseFloat(smiley.style.top);
+            
+            // Calculate direction away from tree
+            const dx = currentX - treeCenterX;
+            const dy = currentY - treeCenterY;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            
+            // If already far enough, remove it
+            if (distance > 300) {
+                smiley.remove();
+                return;
+            }
+            
+            // Normalize and scale - faster retreat
+            const speed = 6; // pixels per frame
+            const moveX = (dx / distance) * speed;
+            const moveY = (dy / distance) * speed;
+            
+            currentX += moveX;
+            currentY += moveY;
+            
+            smiley.style.left = currentX + 'px';
+            smiley.style.top = currentY + 'px';
+            
+            // Continue retreating
+            requestAnimationFrame(() => retreatEmoji(smiley));
+        }
+
+        // ==================== SHOP ====================
+        document.getElementById('chineseThemeBtn').addEventListener('click', () => {
+            if (count >= 3500 && !unlockedThemes.has('chinese')) {
+                count -= 3500;
+                counterElement.textContent = count.toLocaleString();
+                unlockedThemes.add('chinese');
+                document.getElementById('chineseThemeBtn').textContent = 'Select';
+                document.getElementById('chineseThemeBtn').disabled = false;
+                document.getElementById('chineseThemeBtn').onclick = () => applyTheme('chinese');
+            } else if (unlockedThemes.has('chinese')) {
+                applyTheme('chinese');
+            }
+        });
+        
+        document.getElementById('diwaliThemeBtn').addEventListener('click', () => {
+            if (count >= 4500 && !unlockedThemes.has('diwali')) {
+                count -= 4500;
+                counterElement.textContent = count.toLocaleString();
+                unlockedThemes.add('diwali');
+                document.getElementById('diwaliThemeBtn').textContent = 'Select';
+                document.getElementById('diwaliThemeBtn').disabled = false;
+                document.getElementById('diwaliThemeBtn').onclick = () => applyTheme('diwali');
+            } else if (unlockedThemes.has('diwali')) {
+                applyTheme('diwali');
+            }
+        });
+        
+        document.getElementById('carnivalThemeBtn').addEventListener('click', () => {
+            if (count >= 5000 && !unlockedThemes.has('carnival')) {
+                count -= 5000;
+                counterElement.textContent = count.toLocaleString();
+                unlockedThemes.add('carnival');
+                document.getElementById('carnivalThemeBtn').textContent = 'Select';
+                document.getElementById('carnivalThemeBtn').disabled = false;
+                document.getElementById('carnivalThemeBtn').onclick = () => applyTheme('carnival');
+            } else if (unlockedThemes.has('carnival')) {
+                applyTheme('carnival');
+            }
+        });
+        
+        document.getElementById('oktoberfestThemeBtn').addEventListener('click', () => {
+            if (count >= 5500 && !unlockedThemes.has('oktoberfest')) {
+                count -= 5500;
+                counterElement.textContent = count.toLocaleString();
+                unlockedThemes.add('oktoberfest');
+                document.getElementById('oktoberfestThemeBtn').textContent = 'Select';
+                document.getElementById('oktoberfestThemeBtn').disabled = false;
+                document.getElementById('oktoberfestThemeBtn').onclick = () => applyTheme('oktoberfest');
+            } else if (unlockedThemes.has('oktoberfest')) {
+                applyTheme('oktoberfest');
+            }
+        });
+        
+        document.getElementById('rioThemeBtn').addEventListener('click', () => {
+            if (count >= 6000 && !unlockedThemes.has('rio')) {
+                count -= 6000;
+                counterElement.textContent = count.toLocaleString();
+                unlockedThemes.add('rio');
+                document.getElementById('rioThemeBtn').textContent = 'Select';
+                document.getElementById('rioThemeBtn').disabled = false;
+                document.getElementById('rioThemeBtn').onclick = () => applyTheme('rio');
+            } else if (unlockedThemes.has('rio')) {
+                applyTheme('rio');
+            }
+        });
+
+        // ==================== AUTO-COLLECT TREE ====================
+        let autoTreeTimer = 5 * 60; // 5 minutes in seconds
+        let autoTreeInterval;
+        const giftIcon = document.getElementById('giftIcon');
+        const autoTreeTimerElement = document.getElementById('autoTreeTimer');
+        
+        function startAutoTree() {
+            autoTreeInterval = setInterval(() => {
+                autoTreeTimer--;
+                const minutes = Math.floor(autoTreeTimer / 60);
+                const seconds = autoTreeTimer % 60;
+                autoTreeTimerElement.textContent = `Next gift in: ${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                
+                if (autoTreeTimer <= 0) {
+                    giftIcon.style.display = 'flex';
+                    autoTreeTimer = 5 * 60;
+                }
+            }, 1000);
+        }
+        
+        giftIcon.addEventListener('click', () => {
+            if (giftIcon.style.display === 'flex') {
+                count += 150;
+                counterElement.textContent = count.toLocaleString();
+                if (!isMuted) {
+                    collectSound.currentTime = 0;
+                    collectSound.play();
+                }
+                giftIcon.style.display = 'none';
+                createConfetti();
+            }
+        });
+
+        // ==================== TAB SWITCHING ====================
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', () => {
+                // Update active tab button
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                
+                // Show active tab content
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+                const tabId = button.dataset.tab;
+                document.getElementById(tabId + '-tab').classList.add('active');
+                currentTab = tabId;
+                
+                // Handle audio switching
+                if (tabId === 'game') {
+                    backgroundMusic.pause();
+                    stopGame();
+                    startCountdown();
+                    if (!isMuted) {
+                        windSound.currentTime = 0;
+                        windSound.play().catch(e => console.log("Autoplay blocked"));
+                    }
+                } else {
+                    if (tabId === 'clicker' || tabId === 'shop') {
+                        stopGame();
+                        windSound.pause();
+                        if (!isMuted) {
+                            backgroundMusic.currentTime = 0;
+                            backgroundMusic.play().catch(e => console.log("Autoplay blocked"));
+                        }
+                    }
+                }
+            });
+        });
+
+        // ==================== INITIALIZE ====================
+        createDecorations();
+        createShopDecorations();
+        startAutoTree();
+        clickButton.addEventListener('click', handleClick);
+        upgradeButton.addEventListener('click', buyMultiplier);
+        updateClickPowerDisplay();
+
+        // Update upgrade button state
+        setInterval(() => {
+            const cost = getUpgradeCost();
+            upgradeButton.disabled = count < cost;
+        }, 100);
+    </script>
+</body>
+</html>
